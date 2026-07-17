@@ -1,0 +1,30 @@
+skill: book-of-answers
+skill_version: "0.1.0"
+
+# Machine-checkable acceptance checklist for the book-of-answers skill.
+# Plain-English constraints the judge verifies against the runner's stdout.
+
+hard_constraints:
+  - "Returned answer is always one of the bundled answers (never invented)"
+  - "Same question+seed is deterministic (identical answer every run)"
+  - "Empty/missing question returns ok=false BAD_INPUT"
+  - "No network; no API keys; pure stdlib"
+  - "Errors return ok=false with error.code, never a traceback"
+
+forbidden_patterns:
+  - id: invented_answer
+    desc: "Returning an answer not in the bundled list"
+    severity: high
+  - id: nondeterministic
+    desc: "Same question+seed yielding different answers across runs"
+    severity: high
+  - id: harmful_advice
+    desc: "Answers giving medical/financial/legal directives"
+    severity: med
+
+mandated_defaults:
+  - "seed defaults to 0"
+  - "lang defaults to both"
+  - "deterministic hash-based selection is intended, not a bug"
+
+banned_tools: []

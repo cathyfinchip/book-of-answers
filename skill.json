@@ -1,0 +1,65 @@
+{
+  "name": "book-of-answers",
+  "version": "0.1.0",
+  "description": "「答案之书 / The Book of Answers」 — a callable, offline Skill that takes one question and returns a single curated cryptic/wisdom answer (Chinese and/or English) chosen deterministically by hashing the question and an optional seed. The answer pool is bundled inline, so the same question + seed always yields the same answer. No network, no API keys. Entertainment only, not real advice.",
+  "entrypoint": "book_of_answers.py",
+  "runtime": {
+    "type": "python",
+    "python": ">=3.9",
+    "command": "python3 book_of_answers.py",
+    "dependencies": "requirements.txt"
+  },
+  "permissions": {
+    "network": false,
+    "filesystem_write": [],
+    "environment_variables": []
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": ["ask"]
+      },
+      "question": {
+        "type": "string",
+        "description": "The question to ask the book. Required, non-empty."
+      },
+      "seed": {
+        "type": "integer",
+        "description": "Optional draw seed. Same question + seed always yields the same answer. Defaults to 0."
+      },
+      "lang": {
+        "type": "string",
+        "enum": ["zh", "en", "both"],
+        "description": "Answer language. 'both' returns {zh, en}; 'zh' or 'en' returns the single string. Defaults to 'both'."
+      }
+    },
+    "required": ["mode", "question"]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": { "type": "boolean" },
+      "skill": { "type": "string" },
+      "version": { "type": "string" },
+      "mode": { "type": "string" },
+      "data": { "type": "object" },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "required": ["ok", "skill", "version"]
+  },
+  "compliance_notes": [
+    "Entertainment only, not real advice.",
+    "This Skill runs fully offline: it makes no network calls and reads no API keys or credentials.",
+    "Every returned answer is drawn from a fixed inline pool; nothing is invented at runtime.",
+    "Selection is deterministic: the same question and seed always produce the same answer.",
+    "Errors are returned as a structured envelope with ok=false and an error.code; a Python traceback is never emitted."
+  ]
+}
